@@ -4282,6 +4282,11 @@ extern const struct msg_hash_us_lbl_blob_s msg_hash_us_lbl_blob;
 #else
 #define MENU_ENUM_LABEL_NFS_CLIENT_SETTINGS_STR "nfs_client_settings"
 #endif
+#if defined(HAVE_MENU) && (((defined(HAVE_MTP))))
+#define MENU_ENUM_LABEL_MTP_SETTINGS_STR (msg_hash_us_lbl_blob.m_MENU_ENUM_LABEL_MTP_SETTINGS)
+#else
+#define MENU_ENUM_LABEL_MTP_SETTINGS_STR "mtp_settings"
+#endif
 #if defined(HAVE_MENU) && (((defined(HAVE_MIST))))
 #define MENU_ENUM_LABEL_CORE_MANAGER_STEAM_LIST_STR (msg_hash_us_lbl_blob.m_MENU_ENUM_LABEL_CORE_MANAGER_STEAM_LIST)
 #else

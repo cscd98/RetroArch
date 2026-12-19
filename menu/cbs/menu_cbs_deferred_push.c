@@ -320,6 +320,9 @@ GENERIC_DEFERRED_PUSH(deferred_push_smb_client_options,             DISPLAYLIST_
 GENERIC_DEFERRED_PUSH(deferred_push_nfs_client_settings_list,       DISPLAYLIST_NFS_CLIENT_SETTINGS_LIST)
 GENERIC_DEFERRED_PUSH(deferred_push_nfs_client_options,             DISPLAYLIST_OPTIONS_NFS_CLIENT)
 #endif
+#ifdef HAVE_MTP
+GENERIC_DEFERRED_PUSH(deferred_push_mtp_settings_list,              DISPLAYLIST_MTP_SETTINGS_LIST)
+#endif
 
 static int general_push(menu_displaylist_info_t *info,
       unsigned id, enum menu_displaylist_ctl_state state)
@@ -982,6 +985,10 @@ static int menu_cbs_init_bind_deferred_push_compare_label(
       {MENU_ENUM_LABEL_DEFERRED_NFS_CLIENT_SETTINGS_LIST, deferred_push_nfs_client_settings_list},
       {MENU_ENUM_LABEL_NFS_CLIENT_SETTINGS, deferred_push_nfs_client_options},
 #endif
+#ifdef HAVE_MTP
+      {MENU_ENUM_LABEL_DEFERRED_MTP_SETTINGS_LIST, deferred_push_mtp_settings_list},
+      {MENU_ENUM_LABEL_MTP_SETTINGS, deferred_push_mtp_settings_list},
+#endif
    };
 
    /* Fast path: try O(1) enum_idx switch first before O(n) string scan */
@@ -1125,6 +1132,9 @@ static int menu_cbs_init_bind_deferred_push_compare_label(
          { MENU_ENUM_LABEL_DEFERRED_ADD_TO_PLAYLIST_QUICKMENU, deferred_push_add_to_playlist_quickmenu },
          { MENU_ENUM_LABEL_DEFERRED_SESSION_SETUP, deferred_push_session_setup },
          { MENU_ENUM_LABEL_DEFERRED_SESSION_CORE_LIST, deferred_push_session_core_list },
+#ifdef HAVE_MTP
+         { MENU_ENUM_LABEL_DEFERRED_MTP_SETTINGS_LIST, deferred_push_mtp_settings_list },
+#endif
       };
 
       if ((row = menu_enum_index_find(&ix, deferred_push_map,
@@ -1208,6 +1218,11 @@ static int menu_cbs_init_bind_deferred_push_compare_label(
 #ifdef HAVE_NFSCLIENT
          case MENU_ENUM_LABEL_NFS_CLIENT_SETTINGS:
             BIND_ACTION_DEFERRED_PUSH(cbs, deferred_push_nfs_client_options);
+            break;
+#endif
+#ifdef HAVE_MTP
+         case MENU_ENUM_LABEL_MTP_SETTINGS:
+            BIND_ACTION_DEFERRED_PUSH(cbs, deferred_push_mtp_settings_list);
             break;
 #endif
          default:

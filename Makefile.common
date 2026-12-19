@@ -3411,6 +3411,18 @@ else ifeq ($(HAVE_SMBCLIENT), 1)
    OBJ += $(LIBRETRO_COMM_DIR)/vfs/vfs_implementation_smb.o
 endif
 
+ifeq ($(HAVE_MTP), 1)
+   DEFINES += -DHAVE_MTP
+   OBJ     += os/libnx/mtp/mtp.o \
+              os/libnx/mtp/mtp_dataset.o \
+              os/libnx/mtp/mtp_objdb.o \
+              os/libnx/mtp/mtp_status.o \
+              os/libnx/mtp/mtp_service.o
+   ifeq ($(HAVE_LIBNX), 1)
+      OBJ  += os/libnx/mtp/mtp_usb_switch.o
+   endif
+endif
+
 #####################################
 ### Android Play Feature Delivery ###
 ### (Play Store build core        ###

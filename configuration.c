@@ -3235,6 +3235,9 @@ static struct config_bool_setting *populate_settings_bool(
 
 #ifdef _3DS
    SETTING_BOOL("new3ds_speedup_enable",         &settings->bools.new3ds_speedup_enable, true, DEFAULT_NEW_3DS_SPEEDUP_ENABLE,      false);
+#ifdef HAVE_MTP
+   SETTING_BOOL("mtp_enable",                    &settings->bools.mtp_enable, true, DEFAULT_MTP_ENABLE, false);
+#endif
 #endif
 
 

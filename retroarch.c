@@ -106,6 +106,9 @@
 #include <switch.h>
 #include "os/libnx/switch_performance_profiles.h"
 #endif
+#ifdef HAVE_MTP
+#include "os/libnx/mtp/mtp_service.h"
+#endif
 
 #if defined(ANDROID)
 #include <android/api-level.h>
@@ -9562,6 +9565,10 @@ static bool retroarch_parse_input_and_config(
 #endif
 #ifdef HAVE_NFSCLIENT
       retroarch_nfs_init();
+#endif
+#ifdef HAVE_MTP
+      if (settings->bools.mtp_enable)
+         mtp_service_init();
 #endif
 
       /* Remember the startup config path so "Save Main
