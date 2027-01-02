@@ -6173,6 +6173,7 @@ static uintptr_t xmb_icon_get_id(xmb_handle_t *xmb,
 
       /* Menu collection submenus */
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_HORIZONTAL_LIST:
+      case MENU_ENUM_LABEL_MENU_XMB_SHOW_HORIZONTAL_LIST_TITLES:
       case MENU_ENUM_LABEL_CONTENT_SHOW_PLAYLISTS:
       case MENU_ENUM_LABEL_CONTENT_SHOW_PLAYLIST_TABS:
       case MENU_ENUM_LABEL_PLAYLISTS_TAB:
@@ -8475,7 +8476,9 @@ static void xmb_draw_category_caption(xmb_handle_t *xmb,
       unsigned index, float x, float y, float alpha)
 {
    float field, left;
-   if (!xmb->show_horizontal_list || index != xmb->categories_active_idx)
+   if (     !xmb->show_horizontal_list
+         || !video_info->menu.xmb_show_horizontal_list_titles
+         || index != xmb->categories_active_idx)
       return;
    alpha *= xmb_context_visibility(xmb);
    /* The Settings icon remains as an anchor; its caption leaves with

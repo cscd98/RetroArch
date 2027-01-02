@@ -54,6 +54,11 @@ S_BOOL(menu_xmb_show_horizontal_list, MENU_XMB_SHOW_HORIZONTAL_LIST,
       DEFAULT_XMB_SHOW_HORIZONTAL_LIST, SD_FLAG_NONE, 0, 0,
       "Show Horizontal List",
       "Enable the main horizontal tab list for navigation.")
+S_BOOL(menu_xmb_show_horizontal_list_titles, MENU_XMB_SHOW_HORIZONTAL_LIST_TITLES,
+      "menu_xmb_show_horizontal_list_titles",
+      DEFAULT_XMB_SHOW_HORIZONTAL_LIST_TITLES, SD_FLAG_NONE, 0, 0,
+      "Show Horizontal List Titles",
+      "Show the category caption below the selected horizontal tab icon.")
 S_BOOL(menu_xmb_submenu_background_icons, XMB_SUBMENU_BACKGROUND_ICONS,
       "xmb_submenu_background_icons",
       DEFAULT_XMB_SUBMENU_BACKGROUND_ICONS, SD_FLAG_NONE, 0, 0,

@@ -573,6 +573,7 @@ typedef struct video_frame_menu_settings
    uint32_t flags; /* enum video_frame_menu_flags */
    bool     backdrop_blur;
    bool     disable_search_button;
+   bool     xmb_show_horizontal_list_titles;
    bool     xmb_hide_submenu_background_icons;
    bool     xmb_hide_selection_glow;
    /* Derived: whether path_menu_xmb_font is the FILE_PATH_UNKNOWN

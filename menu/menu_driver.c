@@ -5548,6 +5548,7 @@ unsigned menu_settings_group(const menu_rows_t *list, size_t i)
          return 153;
       case MENU_ENUM_LABEL_MENU_XMB_VERTICAL_FADE_FACTOR:
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_HORIZONTAL_LIST:
+      case MENU_ENUM_LABEL_MENU_XMB_SHOW_HORIZONTAL_LIST_TITLES:
          return 335;
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_TITLE_HEADER:
       case MENU_ENUM_LABEL_MENU_XMB_TITLE_MARGIN:
