@@ -1083,6 +1083,7 @@
 #define DEFAULT_XMB_SHOW_HORIZONTAL_LIST_TITLES    true
 #define DEFAULT_XMB_SUBMENU_BACKGROUND_ICONS       true
 #define DEFAULT_XMB_SHOW_TITLE_HEADER              true
+#define DEFAULT_XMB_SIMPLE_STATUS_HEADER           false
 #define DEFAULT_XMB_TITLE_ICONS                    true
 #define DEFAULT_XMB_ENTRY_ICONS                    true
 #define DEFAULT_XMB_SWITCH_ICONS                   true

@@ -77,6 +77,11 @@ S_BOOL(menu_xmb_show_title_header, MENU_XMB_SHOW_TITLE_HEADER,
       DEFAULT_XMB_SHOW_TITLE_HEADER, SD_FLAG_NONE, 0, 0,
       "Show Title Header",
       "Show the current menu location in the header.")
+S_BOOL(menu_xmb_simple_status_header, MENU_XMB_SIMPLE_STATUS_HEADER,
+      "menu_xmb_simple_status_header",
+      DEFAULT_XMB_SIMPLE_STATUS_HEADER, SD_FLAG_NONE, 0, 0,
+      "Simple Status Header",
+      "Draw simple style status header which follows title margin options.")
 #endif
 #endif
 /* Descriptor and configuration rows are #ifdef HAVE_XMB; the string

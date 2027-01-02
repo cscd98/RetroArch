@@ -5551,6 +5551,7 @@ unsigned menu_settings_group(const menu_rows_t *list, size_t i)
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_HORIZONTAL_LIST_TITLES:
          return 335;
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_TITLE_HEADER:
+      case MENU_ENUM_LABEL_MENU_XMB_SIMPLE_STATUS_HEADER:
       case MENU_ENUM_LABEL_MENU_XMB_TITLE_MARGIN:
       case MENU_ENUM_LABEL_MENU_XMB_TITLE_MARGIN_HORIZONTAL_OFFSET:
          return 154;

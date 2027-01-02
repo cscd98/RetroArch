@@ -1174,6 +1174,7 @@ typedef struct settings
       bool menu_xmb_show_horizontal_list_titles;
       bool menu_xmb_submenu_background_icons;
       bool menu_xmb_show_title_header;
+      bool menu_xmb_simple_status_header;
       bool menu_xmb_title_icons;
       bool menu_xmb_entry_icons;
       bool menu_xmb_switch_icons;

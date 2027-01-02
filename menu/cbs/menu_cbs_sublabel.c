@@ -640,6 +640,7 @@ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_show_horizontal_list,      
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_show_horizontal_list_titles,  MENU_ENUM_SUBLABEL_MENU_XMB_SHOW_HORIZONTAL_LIST_TITLES)
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_xmb_submenu_background_icons,          MENU_ENUM_SUBLABEL_XMB_SUBMENU_BACKGROUND_ICONS)
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_show_title_header,            MENU_ENUM_SUBLABEL_MENU_XMB_SHOW_TITLE_HEADER)
+DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_simple_status_header,         MENU_ENUM_SUBLABEL_MENU_XMB_SIMPLE_STATUS_HEADER)
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_title_margin,                 MENU_ENUM_SUBLABEL_MENU_XMB_TITLE_MARGIN)
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_title_margin_horizontal_offset, MENU_ENUM_SUBLABEL_MENU_XMB_TITLE_MARGIN_HORIZONTAL_OFFSET)
 DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_menu_xmb_font,                         MENU_ENUM_SUBLABEL_XMB_FONT)
@@ -3933,6 +3934,11 @@ int menu_cbs_init_bind_sublabel(menu_file_list_cbs_t *cbs,
          case MENU_ENUM_LABEL_MENU_XMB_SHOW_TITLE_HEADER:
 #ifdef HAVE_XMB
             BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_menu_xmb_show_title_header);
+#endif
+            break;
+         case MENU_ENUM_LABEL_MENU_XMB_SIMPLE_STATUS_HEADER:
+#ifdef HAVE_XMB
+            BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_menu_xmb_simple_status_header);
 #endif
             break;
          case MENU_ENUM_LABEL_MENU_XMB_TITLE_MARGIN:

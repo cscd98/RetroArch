@@ -6534,6 +6534,7 @@ static uintptr_t xmb_icon_get_id(xmb_handle_t *xmb,
       case MENU_ENUM_LABEL_MENU_SETTINGS:
       case MENU_ENUM_LABEL_XMB_LAYOUT:
       case MENU_ENUM_LABEL_MENU_XMB_SHOW_TITLE_HEADER:
+      case MENU_ENUM_LABEL_MENU_XMB_SIMPLE_STATUS_HEADER:
       case MENU_ENUM_LABEL_XMB_THEME:
       case MENU_ENUM_LABEL_USER_INTERFACE_SETTINGS:
       case MENU_ENUM_LABEL_SETTINGS_SHOW_USER_INTERFACE:
@@ -8423,6 +8424,69 @@ XMB_NOINLINE static size_t xmb_draw_status_strip(xmb_handle_t *xmb,
    return (size_t)(layout.width + 3 * stroke);
 }
 
+XMB_NOINLINE static size_t xmb_draw_status_simple(xmb_handle_t *xmb,
+      const video_frame_info_t *video_info, bool shadows,
+      gfx_display_t *p_disp, void *userdata, const xmb_status_data_t *data,
+      math_matrix_4x4 *matrix)
+{
+   float color[16];
+   float alpha       = xmb_status_alpha(xmb);
+   float scale       = xmb->scale_cap;
+   float icon_size   = !xmb->assets_missing
+         && (video_info->menu.flags & VIDEO_MENU_FLAG_XMB_TITLE_ICONS)
+            ? xmb->icon_size * 0.90f : 0;
+   float right       = VIDEO_SCALE_W(video_info->dims) - xmb->margins_title_left;
+   float icon_offset = -(icon_size / 2) - 7 * xmb->last_scale_factor;
+   size_t offset     = 0;
+   size_t occupied   = 0;
+   unsigned i;
+   if (     (!data->timedate && !data->battery)
+         || alpha <= 0
+         || !VIDEO_SCALE_W(video_info->dims)
+         || !VIDEO_SCALE_H(video_info->dims))
+      return 0;
+   for (i = 0; i < 16; i += 4)
+   {
+      color[i]     = video_info->menu.font_color_red / 255.0f;
+      color[i + 1] = video_info->menu.font_color_green / 255.0f;
+      color[i + 2] = video_info->menu.font_color_blue / 255.0f;
+      color[i + 3] = alpha;
+   }
+   gfx_display_blend_begin(p_disp->dispctx, userdata);
+   if (data->battery)
+   {
+      size_t text_offset = (size_t)(icon_size / 4 * scale);
+      xmb_draw_icon(userdata, p_disp, p_disp->dispctx, video_info->dims,
+            shadows, (video_info->menu.flags & VIDEO_MENU_FLAG_XMB_PLASTIC_EFFECT_ENABLE) != 0,
+            (int)icon_size, (int)icon_size, data->battery_icon,
+            right + icon_offset, icon_size + xmb->margins_title_top + icon_offset,
+            alpha, 0, scale, color, xmb->shadow_offset, matrix);
+      xmb_draw_text(shadows, xmb, video_info, data->battery,
+            right - text_offset, xmb->margins_title_top, 1, alpha,
+            TEXT_ALIGN_RIGHT, video_info->dims, xmb->font);
+      occupied = text_offset + MAX(0, data->battery_width);
+      if (data->battery_width > 0)
+         offset = data->battery_width + (icon_size
+               ? (size_t)(icon_size / 2 * scale)
+               : (size_t)font_driver_get_message_width(xmb->font, "00", 2, 1.0f));
+   }
+   if (data->timedate)
+   {
+      size_t text_offset = offset + (size_t)(icon_size / 4 * scale);
+      xmb_draw_icon(userdata, p_disp, p_disp->dispctx, video_info->dims,
+            shadows, (video_info->menu.flags & VIDEO_MENU_FLAG_XMB_PLASTIC_EFFECT_ENABLE) != 0,
+            (int)icon_size, (int)icon_size, data->clock_icon,
+            right + icon_offset - offset, icon_size + xmb->margins_title_top + icon_offset,
+           alpha, 0, scale, color, xmb->shadow_offset, matrix);
+      xmb_draw_text(shadows, xmb, video_info, data->timedate,
+            right - text_offset, xmb->margins_title_top, 1, alpha,
+            TEXT_ALIGN_RIGHT, video_info->dims, xmb->font);
+      occupied = text_offset + MAX(0, data->timedate_width);
+   }
+   gfx_display_blend_end(p_disp->dispctx, userdata);
+   return occupied;
+}
+
 XMB_NOINLINE static size_t xmb_draw_status(xmb_handle_t *xmb,
       const video_frame_info_t *video_info, bool shadows, gfx_display_t *p_disp,
       void *userdata, const xmb_status_icons_t *textures, math_matrix_4x4 *matrix)
@@ -8467,6 +8531,9 @@ XMB_NOINLINE static size_t xmb_draw_status(xmb_handle_t *xmb,
                power.percent > 20 ? textures->level_40 : textures->level_20;
       }
    }
+   if (video_info->menu.xmb_simple_status_header)
+      return xmb_draw_status_simple(xmb, video_info, shadows, p_disp,
+            userdata, &data, matrix);
    return xmb_draw_status_strip(xmb, video_info, shadows, p_disp,
          userdata, &data, matrix);
 }
