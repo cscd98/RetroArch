@@ -7351,7 +7351,7 @@ XMB_NOINLINE static int xmb_draw_item(
          if (string_is_equal(entry->value, msg_hash_to_str(MENU_ENUM_LABEL_VALUE_MORE)))
          {
             settings_link = i == current && menu_entry_is_settings_link(entry);
-            found = show_entry_icons && !settings_link;
+            found = xmb->show_horizontal_list && !settings_link;
          }
          else if (string_starts_with_size(entry->value, "(", STRLEN_CONST("("))
                && string_ends_with(entry->value, ")"))
@@ -7601,9 +7601,9 @@ XMB_NOINLINE static int xmb_draw_item(
       unsigned value_pixels = 0;
       bool use_chevron = settings_link && !xmb_bitmap_font(xmb);
       tmp[0]                       = '\0';
-      draw_text = tmp;
+      draw_text                    = tmp;
 
-      if (settings_link)
+      if (settings_link && xmb->show_horizontal_list)
          draw_text = use_chevron ? "\xe2\x80\xba" : ">";
       else if (use_smooth_ticker)
       {
