@@ -15259,6 +15259,11 @@ unsigned menu_displaylist_build_list(
                if (MENU_DISPLAYLIST_PARSE_SETTINGS(list,
                         key_split_joycon, PARSE_ONLY_UINT, true, 0) != -1)
                   count++;
+               if (user == 0 && !settings->uints.input_split_joycon[0]
+                     && MENU_DISPLAYLIST_PARSE_SETTINGS_ENUM(list,
+                        MENU_ENUM_LABEL_INPUT_JOYCON_SENSOR_PREFERENCE,
+                        PARSE_ONLY_UINT, true) != -1)
+                  count++;
             }
          }
 #endif

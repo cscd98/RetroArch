@@ -141,12 +141,13 @@ typedef struct switch_input
    unsigned sixaxis_handles_count[DEFAULT_MAX_PADS];
 #ifdef __SWITCH2__
    bool player_one_motion_requested;
+   bool player_one_prefer_right;
    uint32_t player_one_motion_style;
-   HidSixAxisSensorState motion_sample;
+   HidSixAxisSensorState motion_sample[4];
    uint64_t motion_sequence[4];
    unsigned motion_seen;
+   unsigned motion_valid_mask;
    unsigned motion_idle_polls;
-   bool motion_valid;
    bool motion_warned;
 #endif
 } switch_input_t;
@@ -170,7 +171,10 @@ static void switch_update_player_one_motion(switch_input_t *sw)
    HidSixAxisSensorHandle *handles = sw->sixaxis_handles[0];
    uint32_t style = hidGetNpadStyleSet(HidNpadIdType_No1);
    unsigned i;
-   bool changed = style != sw->player_one_motion_style;
+   bool prefer_right = !input_config_get_split_joycon(0)
+         && input_config_get_joycon_sensor_preference() == 0;
+   bool changed = style != sw->player_one_motion_style
+         || prefer_right != sw->player_one_prefer_right;
 
    if (changed || (style && sw->motion_idle_polls >= 120))
    {
@@ -192,8 +196,9 @@ static void switch_update_player_one_motion(switch_input_t *sw)
       for (i = 0; i < sw->sixaxis_handles_count[0]; i++)
          hidStopSixAxisSensor(handles[i]);
       sw->player_one_motion_style = style;
+      sw->player_one_prefer_right = prefer_right;
       sw->motion_idle_polls       = 0;
-      sw->motion_valid            = false;
+      sw->motion_valid_mask       = 0;
       if (changed)
       {
          sw->motion_warned = false;
@@ -215,6 +220,12 @@ static void switch_update_player_one_motion(switch_input_t *sw)
          if (R_FAILED(hidGetSixAxisSensorHandles(pair, count,
                      HidNpadIdType_No1, styles[i])))
             continue;
+         if (styles[i] == HidNpadStyleTag_NpadJoyDual && count == 2 && prefer_right)
+         {
+            HidSixAxisSensorHandle tmp = pair[0];
+            pair[0] = pair[1];
+            pair[1] = tmp;
+         }
          for (j = 0; j < count && starts < 4; j++)
          {
             Result rc = hidStartSixAxisSensor(pair[j]);
@@ -242,18 +253,16 @@ static void switch_update_player_one_motion(switch_input_t *sw)
       else if (sample.sampling_number != sw->motion_sequence[i]
             && (sample.delta_time || (sample.attributes & HidSixAxisSensorAttribute_IsConnected)))
       {
-         if (!sw->motion_valid)
+         if (!(sw->motion_valid_mask & (1u << i)))
             RARCH_LOG("[Switch 2] Receiving motion from sensor %u.\n", i);
-         sw->motion_sample     = sample;
-         sw->motion_valid      = true;
+         sw->motion_sample[i]  = sample;
+         sw->motion_valid_mask |= 1u << i;
          sw->motion_idle_polls = 0;
-         sw->motion_sequence[i] = sample.sampling_number;
-         break;
       }
       sw->motion_sequence[i] = sample.sampling_number;
    }
    if (sw->motion_idle_polls > 5)
-      sw->motion_valid = false;
+      sw->motion_valid_mask = 0;
 }
 #endif
 
@@ -940,10 +949,14 @@ static bool switch_input_set_sensor_state(void *data, unsigned port,
 
    if (sw)
    {
-      bool available = false;
-      switch(action)
+      unsigned base_action = RETRO_SENSOR_BASE(action);
+      unsigned sub         = RETRO_SENSOR_INDEX(action);
+      bool available       = false;
+      switch(base_action)
       {
          case RETRO_SENSOR_ILLUMINANCE_ENABLE:
+            if (sub != 0)
+               return false;
             appletIsIlluminanceAvailable(&available);
             return available;
 
@@ -957,6 +970,8 @@ static bool switch_input_set_sensor_state(void *data, unsigned port,
 #ifdef __SWITCH2__
             if (port == 0)
             {
+               if (sub > 1)
+                  return false;
                if (!sw->player_one_motion_requested)
                   RARCH_LOG("[Switch 2] Player 1 motion requested, initial style 0x%x.\n",
                         (unsigned)hidGetNpadStyleSet(HidNpadIdType_No1));
@@ -964,6 +979,8 @@ static bool switch_input_set_sensor_state(void *data, unsigned port,
                return true;
             }
 #endif
+            if (sub > (port == 0 ? 1u : 0u))
+               return false;
             if (port < DEFAULT_MAX_PADS && sw->sixaxis_handles_count[port] == 0)
             {
                hidGetSixAxisSensorHandles(&sw->sixaxis_handles[port][0], 2, port, HidNpadStyleTag_NpadJoyDual);
@@ -996,34 +1013,86 @@ static float switch_input_get_sensor_input(void *data,
 {
    float f;
    unsigned int i;
+   unsigned int sub     = RETRO_SENSOR_INDEX(id);
+   unsigned int base_id = RETRO_SENSOR_BASE(id);
    HidSixAxisSensorState sixaxis;
    switch_input_t *sw = (switch_input_t*) data;
 
-   if (id >= RETRO_SENSOR_ACCELEROMETER_X && id <= RETRO_SENSOR_GYROSCOPE_Z
+   if (base_id >= RETRO_SENSOR_ACCELEROMETER_X && base_id <= RETRO_SENSOR_GYROSCOPE_Z
       && port < DEFAULT_MAX_PADS)
    {
 #ifdef __SWITCH2__
       if (port == 0)
       {
-         if (!sw->motion_valid)
+         if (sub == 0)
+         {
+            if (!sw->motion_valid_mask)
+               return 0.0f;
+            for (i = 0; i < sw->sixaxis_handles_count[0]; i++)
+               if (sw->motion_valid_mask & (1u << i))
+                  break;
+            if (i >= sw->sixaxis_handles_count[0])
+               return 0.0f;
+            sixaxis = sw->motion_sample[i];
+         }
+         else if (sub == 1 && (sw->motion_valid_mask & (1u << 1)))
+            sixaxis = sw->motion_sample[1];
+         else
             return 0.0f;
-         sixaxis = sw->motion_sample;
       }
       else
 #endif
       {
-         for (i = 0; i < sw->sixaxis_handles_count[port]; i++)
+         if (port == 0)
          {
-            if (hidGetSixAxisSensorStates(sw->sixaxis_handles[port][i], &sixaxis, 1)
-                  && sixaxis.delta_time)
-               break;
-         }
+            bool prefer_right = !input_config_get_split_joycon(0)
+                  && input_config_get_joycon_sensor_preference() == 0;
+            unsigned first    = prefer_right ? 1u : 0u;
+            unsigned second   = prefer_right ? 0u : 1u;
+            unsigned order[4];
+            unsigned count    = 0;
 
-         if (i == sw->sixaxis_handles_count[port])
-            return 0.0f;
+            if (sub == 0)
+            {
+               if (first < sw->sixaxis_handles_count[0])
+                  order[count++] = first;
+               if (second < sw->sixaxis_handles_count[0])
+                  order[count++] = second;
+               for (i = 2; i < sw->sixaxis_handles_count[0] && count < 4; i++)
+                  order[count++] = i;
+            }
+            else if (sub == 1 && second < sw->sixaxis_handles_count[0])
+               order[count++] = second;
+            else
+               return 0.0f;
+
+            for (i = 0; i < count; i++)
+            {
+               if (hidGetSixAxisSensorStates(sw->sixaxis_handles[0][order[i]], &sixaxis, 1)
+                     && sixaxis.delta_time)
+                  break;
+            }
+
+            if (i == count)
+               return 0.0f;
+         }
+         else
+         {
+            if (sub != 0)
+               return 0.0f;
+            for (i = 0; i < sw->sixaxis_handles_count[port]; i++)
+            {
+               if (hidGetSixAxisSensorStates(sw->sixaxis_handles[port][i], &sixaxis, 1)
+                     && sixaxis.delta_time)
+                  break;
+            }
+
+            if (i == sw->sixaxis_handles_count[port])
+               return 0.0f;
+         }
       }
 
-      switch(id)
+      switch(base_id)
       {
          case RETRO_SENSOR_ACCELEROMETER_X:
             return sixaxis.acceleration.x;
@@ -1040,7 +1109,7 @@ static float switch_input_get_sensor_input(void *data,
       }
    }
 
-   if (id == RETRO_SENSOR_ILLUMINANCE)
+   if (base_id == RETRO_SENSOR_ILLUMINANCE && sub == 0)
    {
       appletGetCurrentIlluminance(&f);
       return f;

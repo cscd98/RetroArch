@@ -508,6 +508,10 @@ MSG_HASH(
    "input_split_joycon"
    )
 MSG_HASH(
+   MENU_ENUM_LABEL_INPUT_JOYCON_SENSOR_PREFERENCE,
+   "input_joycon_sensor_preference"
+   )
+MSG_HASH(
    MENU_ENUM_LABEL_CORE_LIST,
    "load_core"
    )

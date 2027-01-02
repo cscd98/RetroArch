@@ -1859,7 +1859,7 @@ static VIDEO_NOINLINE void setting_bool_refresh_actions(rarch_setting_t *setting
    setting->actions = settings_actions_intern(&actions);
 }
 
-#if defined(HAVE_CHEATS) || defined(HAVE_LANGEXTRA) || (defined(HAVE_CHEEVOS) && defined(HAVE_GFX_WIDGETS))
+#if defined(HAVE_CHEATS) || defined(HAVE_LANGEXTRA) || defined(HAVE_LIBNX) || (defined(HAVE_CHEEVOS) && defined(HAVE_GFX_WIDGETS))
 static VIDEO_NOINLINE void setting_uint_refresh_actions(rarch_setting_t *setting,
       action_ok_handler_t ok, get_string_representation_t repr)
 {
@@ -13266,6 +13266,17 @@ static size_t get_string_representation_split_joycon(
       return setting_copy_message( MENU_ENUM_LABEL_VALUE_OFF, s, len);
    return setting_copy_message( MENU_ENUM_LABEL_VALUE_ON, s, len);
 }
+
+static size_t get_string_representation_joycon_sensor_preference(
+      rarch_setting_t *setting, char *s, size_t len)
+{
+   enum msg_hash_enums e = MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE_RIGHT;
+   if (!setting)
+      return 0;
+   if (*setting->value.target.unsigned_integer == 1)
+      e = MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE_LEFT;
+   return setting_copy_message(e, s, len);
+}
 #endif
 
 static size_t get_string_representation_input_device_index(
@@ -16280,8 +16291,34 @@ static bool setting_append_list_input_player_options(
             general_write_handler,
             general_read_handler);
       (*list)[list_info->index - 1].index_offset  = user;
-      SETTINGS_ACTION_SET(repr, &(*list)[list_info->index - 1], &get_string_representation_split_joycon)
+      if (user == 0)
+         setting_uint_refresh_actions(&(*list)[list_info->index - 1],
+               setting_action_ok_uint,
+               get_string_representation_split_joycon);
+      else
+         SETTINGS_ACTION_SET(repr, &(*list)[list_info->index - 1], &get_string_representation_split_joycon)
       menu_settings_list_current_add_range(list, list_info, 0, 1, 1.0, true, true);
+
+      if (user == 0)
+      {
+         CONFIG_UINT_ALT(
+               list, list_info,
+               &settings->uints.input_joycon_sensor_preference,
+               MENU_ENUM_LABEL_INPUT_JOYCON_SENSOR_PREFERENCE_STR,
+               msg_hash_to_str(MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE),
+               0,
+               &group_info,
+               &subgroup_info,
+               parent_group,
+               general_write_handler,
+               general_read_handler);
+         setting_ok_repr_actions(&(*list)[list_info->index - 1],
+               setting_action_ok_uint,
+               get_string_representation_joycon_sensor_preference);
+         menu_settings_list_current_add_range(list, list_info, 0, 1, 1.0, true, true);
+         MENU_SETTINGS_LIST_CURRENT_ADD_ENUM_IDX_PTR(list, list_info,
+               MENU_ENUM_LABEL_INPUT_JOYCON_SENSOR_PREFERENCE);
+      }
 #endif
 
       config_uint_alt(

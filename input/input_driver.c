@@ -19483,6 +19483,12 @@ unsigned input_config_get_split_joycon(unsigned port)
       ? settings->uints.input_split_joycon[port] : 0;
 }
 
+unsigned input_config_get_joycon_sensor_preference(void)
+{
+   settings_t *settings = config_get_ptr();
+   return settings ? settings->uints.input_joycon_sensor_preference : 0;
+}
+
 bool input_config_get_backtouch_enable(void)
 {
    settings_t *settings = config_get_ptr();

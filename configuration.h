@@ -194,6 +194,7 @@ typedef struct settings
       unsigned placeholder;
 
       unsigned input_split_joycon[MAX_USERS];
+      unsigned input_joycon_sensor_preference;
       unsigned input_joypad_index[MAX_USERS];
       unsigned input_mouse_index[MAX_USERS];
       /* The keyboard a port reads, where the input driver can tell

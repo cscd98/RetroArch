@@ -5259,6 +5259,7 @@ static struct config_uint_setting *populate_settings_uint_into(
    SETTING_UINT("split_joycon_p6",               &settings->uints.input_split_joycon[5], true, 0, false);
    SETTING_UINT("split_joycon_p7",               &settings->uints.input_split_joycon[6], true, 0, false);
    SETTING_UINT("split_joycon_p8",               &settings->uints.input_split_joycon[7], true, 0, false);
+   SETTING_UINT("joycon_sensor_preference",      &settings->uints.input_joycon_sensor_preference, true, 0, false);
 #endif
 
 

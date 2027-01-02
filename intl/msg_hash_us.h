@@ -37568,6 +37568,18 @@ MSG_HASH(
    MENU_ENUM_LABEL_VALUE_INPUT_SPLIT_JOYCON,
    "Split Joy-Con"
    )
+MSG_HASH(
+   MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE,
+   "Joy-Con Sensor Preference"
+   )
+MSG_HASH(
+   MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE_RIGHT,
+   "Right"
+   )
+MSG_HASH(
+   MENU_ENUM_LABEL_VALUE_INPUT_JOYCON_SENSOR_PREFERENCE_LEFT,
+   "Left"
+   )
 /* GENERATED REGION: widget scale setting (see settings_def_widget_scale.h). */
 #define SETTINGS_DEF_STRINGS_PASS
 #define S_BOOL(f, T, n, d, sd, df, c, us, sub) \

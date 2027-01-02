@@ -1279,6 +1279,7 @@ bool input_config_get_winraw_player_lights(void);
 bool input_config_get_sdl3_system_keyboard(void);
 bool input_config_overlay_configured(void);
 unsigned input_config_get_split_joycon(unsigned port);
+unsigned input_config_get_joycon_sensor_preference(void);
 bool input_config_get_backtouch_enable(void);
 bool input_config_get_backtouch_toggle(void);
 bool input_config_get_keyboard_gamepad_enable(void);
